@@ -39,9 +39,9 @@
   }
   function chooseZone(){
     const priorities=[
-      {name:'Zone 01 (Sud)',re:/zone 01\\s*\\(sud\\)/i},
-      {name:'Zone 02 (Centre)',re:/zone 02\\s*\\(centre\\)/i},
-      {name:'Zone 03 (Nord)',re:/zone 03\\s*\\(nord\\)/i}
+      {name:'Zone 01 (Sud)',re:/zone 01\s*\(sud\)/i},
+      {name:'Zone 02 (Centre)',re:/zone 02\s*\(centre\)/i},
+      {name:'Zone 03 (Nord)',re:/zone 03\s*\(nord\)/i}
     ];
     const textNodes=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0);
     const isStruck=e=>{
