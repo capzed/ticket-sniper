@@ -3,7 +3,7 @@
 // @namespace    https://github.com/capzed/ticket-sniper
 // @updateURL    https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
 // @downloadURL  https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
-// @version      0.1.1
+// @version      0.1.2
 // @description  Assisted DigiTicket flow: choose Zone 01, fill five saved spectators, stop after Verify Informations.
 // @match        https://digiticket.dz/*
 // @match        https://www.digiticket.dz/*
@@ -28,7 +28,7 @@
   function panel(){
     if(document.querySelector('#ts-helper'))return;
     const box=document.createElement('section');box.id='ts-helper';
-    box.innerHTML='<b>TICKET SNIPER</b><div id="ts-helper-status">Assistant prêt — importe tes profils.</div><label style="display:block;margin:7px 0;font-size:12px">Compte à utiliser <select id="ts-group" style="margin-left:6px;padding:5px"><option value="1">Compte 1 — spectateurs 1 à 5</option><option value="2">Compte 2 — spectateurs 6 à 10</option></select></label><div class="ts-actions"><button id="ts-import">Importer les 10 profils</button><button id="ts-start">Démarrer</button><button id="ts-continue">5 billets Sud sélectionnés — Suivant</button><button id="ts-stop">Arrêter</button></div><small>Arrêt automatique après Verify Informations. CAPTCHA, conditions et paiement restent manuels.</small>';
+    box.innerHTML='<b>TICKET SNIPER</b><div id="ts-helper-status">Assistant prêt — importe tes profils.</div><label style="display:block;margin:7px 0;font-size:12px">Compte à utiliser <select id="ts-group" style="margin-left:6px;padding:5px"><option value="1">Compte 1 — spectateurs 1 à 5</option><option value="2">Compte 2 — spectateurs 6 à 10</option></select></label><div class="ts-actions"><button id="ts-import">Importer les 10 profils</button><button id="ts-start">Démarrer</button><button id="ts-continue">Confirmer 5 billets — Suivant</button><button id="ts-stop">Arrêter</button></div><small>Arrêt automatique après Verify Informations. CAPTCHA, conditions et paiement restent manuels.</small>';
     const style=document.createElement('style');style.textContent='#ts-helper{position:fixed;z-index:2147483647;bottom:12px;right:12px;width:min(340px,calc(100vw - 24px));background:#101b2b;color:#fff;border:2px solid #36c9b8;border-radius:12px;padding:12px;font:14px/1.4 system-ui;box-shadow:0 4px 24px #0008}#ts-helper b{color:#57e0cf}#ts-helper-status{margin:7px 0;color:#d9e5f2;font-size:12px}.ts-actions{display:flex;gap:6px;flex-wrap:wrap}#ts-helper button{border:0;border-radius:7px;padding:8px 10px;background:#42d5c2;color:#06201d;font-weight:700}#ts-helper button:last-child{background:#674047;color:white}#ts-helper small{display:block;color:#a9b8c9;margin-top:8px;font-size:10px}';
     document.documentElement.append(style,box);
     box.querySelector('#ts-group').value=String(GM_getValue(GROUP,1));box.querySelector('#ts-group').onchange=e=>GM_setValue(GROUP,Number(e.target.value));
@@ -38,8 +38,46 @@
     box.querySelector('#ts-stop').onclick=()=>{GM_setValue(RUN,false);say('Arrêt manuel.');};
   }
   function chooseZone(){
-    say('Choisis Zone 01 (Sud), vérifie que le compteur indique 5, puis appuie sur « 5 billets Sud sélectionnés — Suivant ». Le script ne devine pas le compteur.');
-    return 'manual';
+    const priorities=[
+      {name:'Zone 01 (Sud)',re:/zone 01\\s*\\(sud\\)/i},
+      {name:'Zone 02 (Centre)',re:/zone 02\\s*\\(centre\\)/i},
+      {name:'Zone 03 (Nord)',re:/zone 03\\s*\\(nord\\)/i}
+    ];
+    const textNodes=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0);
+    const isStruck=e=>{
+      for(let n=e;n&&n!==document.body;n=n.parentElement){
+        const cs=getComputedStyle(n);
+        if(cs.textDecorationLine.includes('line-through')||cs.textDecoration.includes('line-through'))return true;
+        if(n.tagName==='S'||n.tagName==='DEL')return true;
+      }
+      return false;
+    };
+    const candidates=priorities.map(p=>{
+      const label=textNodes.find(e=>p.re.test(norm(e.textContent)));
+      if(!label)return {...p,state:'unknown'};
+      const card=label.closest('button,a,[role="button"],li,article,[class*="zone"],[class*="ticket"],[class*="card"]')||label.parentElement?.parentElement||label.parentElement;
+      const struck=isStruck(label)||isStruck(card);
+      const disabled=card?.matches(':disabled,[aria-disabled="true"]')||card?.querySelector(':disabled,[aria-disabled="true"]');
+      return {...p,label,card,state:struck||disabled?'unavailable':'available'};
+    });
+    const chosen=candidates.find(x=>x.state==='available');
+    if(!chosen){
+      say('Aucune zone prioritaire confirmée disponible (Sud, Centre, Nord). Vérifie la page manuellement.');
+      GM_setValue(RUN,false);return 'manual';
+    }
+    if(chosen.state!=='available'||!chosen.card){
+      say('Zone candidate détectée mais élément de sélection incertain. Sélection manuelle requise.');
+      GM_setValue(RUN,false);return 'manual';
+    }
+    const control=chosen.card.matches('button,a,[role="button"]')?chosen.card:chosen.card.querySelector('button,a,[role="button"]');
+    if(!control||control.matches(':disabled,[aria-disabled="true"]')||isStruck(control)){
+      say(chosen.name+' détectée, mais son contrôle n’est pas sélectionnable automatiquement. Choisis-la manuellement.');
+      GM_setValue(RUN,false);return 'manual';
+    }
+    control.click();
+    say(chosen.name+' sélectionnée selon l’ordre Sud → Centre → Nord. Vérifie la quantité de 5 billets, puis appuie sur le bouton Suivant de TICKET SNIPER.');
+    GM_setValue(RUN,false);
+    return 'selected';
   }
   function fillSpectators(){
     const data=profiles();const group=Number(GM_getValue(GROUP,1))===2?2:1;const people=data?.people?.slice((group-1)*5,group*5);if(!people||people.length!==5)return false;
