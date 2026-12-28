@@ -2,7 +2,7 @@
   const KEY = "ticket-sniper-v1";
   const blank = () => ({people:Array.from({length:10},(_,i)=>({id:i+1,nationalNumber:"",firstName:"",lastName:"",birthDate:"",sex:"Masculin",document:"",phone:"",email:""})),accounts:["",""],zones:["",""],checks:{},steps:{},eventUrl:""});
   let state = load();
-  function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return blank()}}
+  function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||"{}");const base=blank();const people=Array.from({length:10},(_,i)=>({...base.people[i],...(Array.isArray(saved.people)?(saved.people[i]||{}):{}),id:i+1}));return {...base,...saved,people}}catch{return blank()}}
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   function persist(){localStorage.setItem(KEY,JSON.stringify(state));$("#saveState").textContent="● Sauvegardé localement";renderStats()}
@@ -12,7 +12,7 @@
   $$(".tab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
   $("#goPeople").onclick=()=>go("people");$("#goOrders").onclick=()=>go("orders");
   function renderPeople(){
-    $("#peopleList").innerHTML=state.people.map((p,i)=>`<article class="person-card" data-person="${p.id}"><div class="person-head"><b>SPECTATEUR ${String(i+1).padStart(2,"0")}</b><button type="button" data-remove="${p.id}" title="Supprimer">Supprimer</button></div><div class="person-fields">
+    $("#peopleList").innerHTML=state.people.map((p,i)=>`<article class="person-card" data-person="${p.id}"><div class="person-head"><b>${i<5?"COMPTE 1":"COMPTE 2"} · SPECTATEUR ${String(i+1).padStart(2,"0")}</b><span class="tag">FICHE FIXE</span></div><div class="person-fields">
       <label>Numéro national<input data-field="nationalNumber" inputmode="numeric" value="${esc(p.nationalNumber)}" placeholder="Numéro national"></label>
       <label>Prénom<input data-field="firstName" value="${esc(p.firstName)}" placeholder="Prénom"></label>
       <label>Nom<input data-field="lastName" value="${esc(p.lastName)}" placeholder="Nom"></label>
@@ -24,9 +24,7 @@
     </div></article>`).join("");
     $("#peopleCount").textContent=state.people.length;
     $$("#peopleList [data-field]").forEach(input=>input.addEventListener("change",e=>{const id=Number(e.target.closest("[data-person]").dataset.person);const p=state.people.find(x=>x.id===id);p[e.target.dataset.field]=e.target.value.trim();persist();renderStats();renderOrders()}));
-    $$("#peopleList [data-remove]").forEach(btn=>btn.onclick=()=>{if(state.people.length<=1){toast("Garde au moins une fiche.");return}state.people=state.people.filter(p=>p.id!==Number(btn.dataset.remove));persist();renderPeople();renderOrders()});
   }
-  $("#addPerson").onclick=()=>{if(state.people.length>=10){toast("La liste est limitée à 10 spectateurs.");return}state.people.push({id:Date.now(),nationalNumber:"",firstName:"",lastName:"",birthDate:"",sex:"Masculin",document:"",phone:"",email:""});persist();renderPeople();renderOrders()};
   function renderOrders(){
     [0,1].forEach(n=>{
       const list=state.people.slice(n*5,n*5+5);
