@@ -3,7 +3,7 @@
 // @namespace    https://github.com/capzed/ticket-sniper
 // @updateURL    https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
 // @downloadURL  https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
-// @version      0.1.2
+// @version      0.1.3
 // @description  Assisted DigiTicket flow: choose Zone 01, fill five saved spectators, stop after Verify Informations.
 // @match        https://digiticket.dz/*
 // @match        https://www.digiticket.dz/*
@@ -32,7 +32,7 @@
     const style=document.createElement('style');style.textContent='#ts-helper{position:fixed;z-index:2147483647;bottom:12px;right:12px;width:min(340px,calc(100vw - 24px));background:#101b2b;color:#fff;border:2px solid #36c9b8;border-radius:12px;padding:12px;font:14px/1.4 system-ui;box-shadow:0 4px 24px #0008}#ts-helper b{color:#57e0cf}#ts-helper-status{margin:7px 0;color:#d9e5f2;font-size:12px}.ts-actions{display:flex;gap:6px;flex-wrap:wrap}#ts-helper button{border:0;border-radius:7px;padding:8px 10px;background:#42d5c2;color:#06201d;font-weight:700}#ts-helper button:last-child{background:#674047;color:white}#ts-helper small{display:block;color:#a9b8c9;margin-top:8px;font-size:10px}';
     document.documentElement.append(style,box);
     box.querySelector('#ts-group').value=String(GM_getValue(GROUP,1));box.querySelector('#ts-group').onchange=e=>GM_setValue(GROUP,Number(e.target.value));
-    box.querySelector('#ts-continue').onclick=()=>{if(!/zones listing/i.test(norm(document.body.innerText))){say('Ce bouton est disponible uniquement sur la page des zones.');return;}if(!clickText(/^next$|^suivant$/)){say('Bouton Next / Suivant introuvable.');return;}GM_setValue(RUN,true);say('Suivant sélectionné. Attente du formulaire des spectateurs.');};
+    box.querySelector('#ts-continue').onclick=()=>{const page=norm(document.body.innerText);const onZones=/zone 0[123]/i.test(page)&&/500/.test(page);if(!onZones){say('Page des zones non reconnue : vérifie que la liste des zones est affichée.');return;}if(!clickText(/^next$|^suivant$/)){say('Bouton Next / Suivant introuvable.');return;}GM_setValue(RUN,true);say('Suivant sélectionné. Attente du formulaire des spectateurs.');};
     box.querySelector('#ts-import').onclick=()=>{const raw=prompt('Colle ici le JSON copié depuis TICKET SNIPER > Sauvegarde > Copier les 10 profils');if(!raw)return;try{const data=JSON.parse(raw);if(!Array.isArray(data.people)||data.people.length!==10)throw Error('Il faut exactement 10 profils.');GM_setValue(KEY,data);say('10 profils importés dans Firefox.');}catch(e){say('Import refusé : '+e.message);}};
     box.querySelector('#ts-start').onclick=()=>{if(!profiles()){say('Importe les profils avant de démarrer.');return;}sessionStorage.removeItem('ts-book-clicked');sessionStorage.removeItem('ts-buy-clicked');GM_setValue(RUN,true);say('Assistant démarré.');tick();};
     box.querySelector('#ts-stop').onclick=()=>{GM_setValue(RUN,false);say('Arrêt manuel.');};
