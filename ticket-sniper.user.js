@@ -15,7 +15,7 @@
   'use strict';
   const KEY='ticketSniperProfiles';
   const RUN='ticketSniperRun';
-  const norm=s=>(s||'').replace(/\\s+/g,' ').trim().toLowerCase();
+  const norm=s=>(s||'').replace(/\s+/g,' ').trim().toLowerCase();
   const visible=e=>!!(e && (e.offsetWidth||e.offsetHeight||e.getClientRects().length));
   const say=(msg)=>{const el=document.querySelector('#ts-helper-status');if(el)el.textContent=msg;console.info('[TICKET SNIPER]',msg)};
   const profiles=()=>GM_getValue(KEY,null);
@@ -33,17 +33,17 @@
     box.querySelector('#ts-stop').onclick=()=>{GM_setValue(RUN,false);say('Arrêt manuel.');};
   }
   function chooseZone(){
-    const labels=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0&&/zone\\s*01\\s*\\(sud\\)/i.test(e.textContent||''));
+    const labels=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0&&/zone\s*01\s*\(sud\)/i.test(e.textContent||''));
     if(labels.length!==1)return false;
     let box=labels[0];
     for(let i=0;i<6&&box;i++,box=box.parentElement){
       const btns=[...box.querySelectorAll('button,[role="button"]')].filter(visible);
-      const plus=btns.find(b=>/^\\+$/.test(buttonLabel(b))||/increase|increment|add ticket|plus/.test(buttonLabel(b)));
+      const plus=btns.find(b=>/^\+$/.test(buttonLabel(b))||/increase|increment|add ticket|plus/.test(buttonLabel(b)));
       const minus=btns.find(b=>/^-+$/.test(buttonLabel(b))||/decrease|decrement|minus/.test(buttonLabel(b)));
       if(plus){
         // Do not guess if the quantity control does not expose a clear current count.
         const text=norm(box.innerText);
-        const countMatch=text.match(/zone\\s*01\\s*\\(sud\\)[\\s\\S]{0,100}?([0-5])(?:\\s|$)/i);
+        const countMatch=text.match(/zone\s*01\s*\(sud\)[\s\S]{0,100}?([0-5])(?:\s|$)/i);
         if(!countMatch){say('Zone 01 trouvée, mais quantité non identifiable. Sélectionne 5 manuellement puis reprends.');return 'manual';}
         let count=Number(countMatch[1]);
         if(count>5){say('Plus de 5 billets déjà sélectionnés : corrige manuellement.');return 'manual';}
@@ -67,7 +67,7 @@
       if(!p.nationalNumber||!p.firstName||!p.lastName||!p.birthDate){say('Profil '+(i+1)+' incomplet dans TICKET SNIPER.');return 'manual';}
       setVal(ids[i],p.nationalNumber);setVal(first[i],p.firstName);setVal(last[i],p.lastName);
       const d=dates[i];const iso=p.birthDate;let formatted=iso;
-      if(d.type!=='date'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)){const [y,m,day]=iso.split('-');formatted=day+'/'+m+'/'+y;}
+      if(d.type!=='date'&&/^\d{4}-\d{2}-\d{2}$/.test(iso)){const [y,m,day]=iso.split('-');formatted=day+'/'+m+'/'+y;}
       setVal(d,formatted);
     }
     say('Les cinq fiches sont remplies. Vérifie visuellement chaque donnée.');
@@ -85,7 +85,7 @@
           if(verify){GM_setValue(RUN,false);say('Verify Informations lancé. Arrêt effectué : à toi de vérifier puis de continuer manuellement.');}
           else say('Données remplies : bouton Verify Informations non reconnu. Clique-le toi-même après vérification.');
         }else if(done==='manual')GM_setValue(RUN,false);
-      }else if(/zones listing/.test(txt)||/zone 01 \\(sud\\)/.test(txt)){
+      }else if(/zones listing/.test(txt)||/zone 01 \(sud\)/.test(txt)){
         const result=chooseZone();
         if(result===true){setTimeout(()=>{if(GM_getValue(RUN,false)){if(!clickText(/^next$|^suivant$/))say('5 billets Sud sélectionnés. Clique Next / Suivant manuellement.');}},700);}
         else if(result==='manual')GM_setValue(RUN,false);
