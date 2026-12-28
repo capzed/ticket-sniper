@@ -28,7 +28,7 @@
   function renderOrders(){
     [0,1].forEach(n=>{
       const list=state.people.slice(n*5,n*5+5);
-      $("#assigned"+(n+1)).innerHTML=list.length?'<b>Spectateurs affectés</b><ol>'+list.map(p=>'<li>'+esc((p.firstName+" "+p.lastName).trim()||"À renseigner")+'</li>').join("")+'</ol>':"Aucun spectateur affecté.";
+      $("#assigned"+(n+1)).innerHTML='<b>Spectateurs fixes — '+(n===0?"fiches 01 à 05":"fiches 06 à 10")+'</b><ol>'+list.map(p=>'<li>'+esc((p.firstName+" "+p.lastName).trim()||"À renseigner")+'</li>').join("")+'</ol>';
       $("#account"+(n+1)).value=state.accounts[n]||"";$("#zone"+(n+1)).value=state.zones[n]||"";
     });
     [1,2].forEach(n=>$$('[data-step^="'+n+'-"]').forEach(c=>c.checked=!!state.steps[c.dataset.step]));
