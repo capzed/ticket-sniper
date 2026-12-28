@@ -22,3 +22,13 @@ Les données saisies sont stockées dans le localStorage du navigateur. Ne pas y
 
 ## Transfert des profils vers Firefox Android
 Dans l’onglet **Sauvegarde**, utiliser **Copier les 10 profils** pour transférer les identités vers le script TICKET SNIPER installé avec Violentmonkey. Le transfert ne contient aucun mot de passe. Les données d’identité restent personnelles : ne pas les partager et utiliser un appareil protégé.
+
+
+## Assistant Firefox Android
+1. Installer Firefox pour Android et l'extension Violentmonkey depuis le catalogue officiel Firefox.
+2. Ouvrir le fichier `ticket-sniper.user.js` dans Firefox et confirmer son installation dans Violentmonkey.
+3. Dans TICKET SNIPER, ouvrir **Sauvegarde** puis **Copier les 10 profils**.
+4. Ouvrir DigiTicket dans Firefox. Dans le panneau TICKET SNIPER, choisir **Importer les 10 profils**, puis coller le JSON.
+5. Se connecter soi-même à DigiTicket, ouvrir le match, puis démarrer l'assistant.
+
+Le script est une première version à valider sur le formulaire réel. Il ne stocke aucun mot de passe et s'arrête au plus tard après le clic sur **Verify Informations**. Si un contrôle de quantité ou un champ n'est pas reconnu avec certitude, il s'arrête et demande une intervention manuelle. CAPTCHA, acceptation des conditions et paiement ne sont jamais automatisés.
