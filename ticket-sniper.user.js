@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TICKET SNIPER — DigiTicket helper
 // @namespace    https://github.com/capzed/ticket-sniper
-// @version      0.1.0
+// @version      0.1.1
 // @description  Assisted DigiTicket flow: choose Zone 01, fill five saved spectators, stop after Verify Informations.
 // @match        https://digiticket.dz/*
 // @match        https://www.digiticket.dz/*
@@ -82,6 +82,9 @@
     finally{busy=false;}
   }
   panel();
+  // DigiTicket peut reconstruire son interface sans recharger la page (SPA) et supprimer le panneau.
+  // On le remonte automatiquement s'il disparaît.
+  setInterval(()=>{ if(!document.querySelector('#ts-helper')) panel(); },700);
   GM_registerMenuCommand('TICKET SNIPER : importer les profils',()=>document.querySelector('#ts-import')?.click());
   setInterval(tick,1600);
 })();
