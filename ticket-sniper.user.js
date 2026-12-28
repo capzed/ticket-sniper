@@ -46,7 +46,7 @@
     const ids=byPlaceholder(/please provide your id number|id number/i);
     const first=byPlaceholder(/enter yor first name|enter your first name|first name/i);
     const last=byPlaceholder(/enter your last name|last name/i);
-    const dates=all.filter(e=>/date|dd\\/mm\\/yyyy/i.test(norm(e.placeholder||e.getAttribute('aria-label'))) || e.type==='date');
+    const dates=all.filter(e=>/date|dd\/mm\/yyyy/i.test(norm(e.placeholder||e.getAttribute('aria-label'))) || e.type==='date');
     if(ids.length<5||first.length<5||last.length<5||dates.length<5){say('Formulaire détecté, mais les 5 séries de champs ne sont pas reconnues avec certitude. Rien n’a été rempli.');return 'manual';}
     for(let i=0;i<5;i++){
       const p=people[i];
