@@ -18,3 +18,7 @@ Dans le dépôt GitHub : **Settings → Pages → Build and deployment → Deplo
 Cette application est un outil d'organisation uniquement. Elle n'automatise pas les achats et ne contourne pas les files d'attente, CAPTCHA, contrôles d'identité, limites de billets ou protections anti-robot. La sélection finale, l'acceptation des conditions, les contrôles humains et le paiement doivent être réalisés directement par l'utilisateur sur DigiTicket.
 
 Les données saisies sont stockées dans le localStorage du navigateur. Ne pas y saisir de mots de passe, numéros de carte bancaire ou codes de sécurité. Exporter les données uniquement sur un appareil personnel et protéger les fichiers de sauvegarde.
+
+
+## Transfert des profils vers Firefox Android
+Dans l’onglet **Sauvegarde**, utiliser **Copier les 10 profils** pour transférer les identités vers le script TICKET SNIPER installé avec Violentmonkey. Le transfert ne contient aucun mot de passe. Les données d’identité restent personnelles : ne pas les partager et utiliser un appareil protégé.
