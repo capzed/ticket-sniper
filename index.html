@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="TICKET SNIPER — assistant de préparation et de suivi de commandes de billets.">
+  <title>TICKET SNIPER</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">TS</span><span>TICKET <b>SNIPER</b><small>ASSISTANT DE COMMANDE</small></span></a>
+    <div class="header-actions"><span class="save-state" id="saveState">● Sauvegarde locale active</span><button class="icon-btn" id="installBtn" hidden>Installer</button></div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div><p class="eyebrow">CENTRE DE CONTRÔLE</p><h1>Prépare tes billets.<br><span>Garde le contrôle.</span></h1><p class="sub">Organise les 10 spectateurs, répartis les commandes et suis chaque étape sans automatiser les contrôles de DigiTicket.</p></div>
+      <div class="hero-chip"><span class="pulse"></span> MODE ASSISTÉ <small>CAPTCHA et paiement manuels</small></div>
+    </section>
+    <section class="stats">
+      <article><span>SPECTATEURS</span><strong id="statPeople">0/10</strong><small>Fiches renseignées</small></article>
+      <article><span>COMMANDES</span><strong id="statOrders">0/2</strong><small>Comptes préparés</small></article>
+      <article><span>BILLETS</span><strong id="statTickets">0/10</strong><small>À confirmer sur le site</small></article>
+      <article><span>PROGRESSION</span><strong id="statProgress">0%</strong><small>Étapes cochées</small></article>
+    </section>
+    <nav class="tabs" aria-label="Navigation">
+      <button class="tab active" data-tab="overview">Vue générale</button><button class="tab" data-tab="people">Spectateurs <span id="peopleCount">0</span></button><button class="tab" data-tab="orders">Commandes</button><button class="tab" data-tab="backup">Sauvegarde</button>
+    </nav>
+    <section class="panel active" id="panel-overview">
+      <div class="section-head"><div><p class="eyebrow">PLAN DE MATCH</p><h2>Événement</h2></div><span class="tag">À vérifier avant achat</span></div>
+      <div class="event-card"><div class="event-icon">⚽</div><div class="event-info"><h3>Ligue Professionnelle 1 — Algérie</h3><p>Stade Ali Ammar dit Ali la Pointe · Douera</p><p class="event-date">29 décembre 2026</p></div><label class="field event-field">Lien DigiTicket (facultatif)<input id="eventUrl" type="url" placeholder="Colle ici le lien officiel de l’événement"></label></div>
+      <div class="section-head"><div><p class="eyebrow">ORDRE DE PRIORITÉ</p><h2>Zones souhaitées</h2></div></div>
+      <div class="zone-list"><div class="zone"><b>01</b><span><strong>Sud</strong><small>Priorité 1</small></span><span class="zone-status">1er choix</span></div><div class="zone"><b>02</b><span><strong>Centre</strong><small>Priorité 2</small></span><span class="zone-status">2e choix</span></div><div class="zone"><b>03</b><span><strong>Nord</strong><small>Priorité 3</small></span><span class="zone-status">3e choix</span></div></div>
+      <div class="notice"><b>Important</b><p>Ne mélange pas plusieurs zones dans une même commande. La disponibilité, les limites par compte et les conditions de vente doivent être vérifiées sur DigiTicket. Le site reste seul responsable de la validation des billets.</p></div>
+      <div class="section-head"><div><p class="eyebrow">DÉMARRAGE RAPIDE</p><h2>Ta checklist</h2></div></div>
+      <div class="checklist" id="globalChecklist">
+        <label><input type="checkbox" data-check="accounts"> Les deux comptes DigiTicket sont accessibles</label>
+        <label><input type="checkbox" data-check="event"> L’événement et la date sont vérifiés</label>
+        <label><input type="checkbox" data-check="people"> Les 10 identités sont prêtes et exactes</label>
+        <label><input type="checkbox" data-check="rules"> Les limites et conditions de vente sont vérifiées</label>
+        <label><input type="checkbox" data-check="network"> Connexion et moyen de paiement prêts</label>
+      </div>
+      <div class="action-row"><button class="primary" id="goPeople">Renseigner les spectateurs →</button><button class="secondary" id="goOrders">Préparer les commandes</button></div>
+    </section>
+    <section class="panel" id="panel-people">
+      <div class="section-head"><div><p class="eyebrow">10 FICHES INDIVIDUELLES</p><h2>Liste des spectateurs</h2><p class="muted">Saisis les informations exactement comme elles figurent sur les pièces justificatives requises.</p></div><button class="primary small" id="addPerson">+ Ajouter</button></div>
+      <div id="peopleList" class="people-grid"></div>
+      <p class="hint">Les données restent dans le stockage local de ce navigateur. Évite d'utiliser un appareil partagé et exporte une sauvegarde protégée si nécessaire.</p>
+    </section>
+    <section class="panel" id="panel-orders">
+      <div class="section-head"><div><p class="eyebrow">RÉPARTITION PRÉVUE</p><h2>Deux commandes</h2></div><span class="tag">5 billets maximum visés / commande</span></div>
+      <div class="orders-grid">
+        <article class="order-card"><div class="order-title"><span class="account-icon">01</span><div><h3>Compte DigiTicket 1</h3><small>Commande A · 5 spectateurs</small></div></div><label class="field">Identifiant du compte<input id="account1" autocomplete="off" placeholder="Nom d’utilisateur ou e-mail"></label><label class="field">Zone choisie<select id="zone1"><option value="">À choisir sur DigiTicket</option><option>Sud</option><option>Centre</option><option>Nord</option></select></label><div class="assigned" id="assigned1"></div><div class="order-steps" data-order="1"><label><input type="checkbox" data-step="1-open"> Connexion effectuée</label><label><input type="checkbox" data-step="1-zone"> Zone et disponibilité vérifiées</label><label><input type="checkbox" data-step="1-data"> Informations saisies et relues</label><label><input type="checkbox" data-step="1-captcha"> Contrôle humain effectué</label><label><input type="checkbox" data-step="1-pay"> Paiement confirmé sur DigiTicket</label><label><input type="checkbox" data-step="1-done"> Billets reçus et vérifiés</label></div><button class="secondary full" data-copy-order="1">Copier la liste de commande</button></article>
+        <article class="order-card"><div class="order-title"><span class="account-icon">02</span><div><h3>Compte DigiTicket 2</h3><small>Commande B · 5 spectateurs</small></div></div><label class="field">Identifiant du compte<input id="account2" autocomplete="off" placeholder="Nom d’utilisateur ou e-mail"></label><label class="field">Zone choisie<select id="zone2"><option value="">À choisir sur DigiTicket</option><option>Sud</option><option>Centre</option><option>Nord</option></select></label><div class="assigned" id="assigned2"></div><div class="order-steps" data-order="2"><label><input type="checkbox" data-step="2-open"> Connexion effectuée</label><label><input type="checkbox" data-step="2-zone"> Zone et disponibilité vérifiées</label><label><input type="checkbox" data-step="2-data"> Informations saisies et relues</label><label><input type="checkbox" data-step="2-captcha"> Contrôle humain effectué</label><label><input type="checkbox" data-step="2-pay"> Paiement confirmé sur DigiTicket</label><label><input type="checkbox" data-step="2-done"> Billets reçus et vérifiés</label></div><button class="secondary full" data-copy-order="2">Copier la liste de commande</button></article>
+      </div>
+      <div class="notice warning"><b>Contrôles non automatisés</b><p>TICKET SNIPER ne contourne pas les CAPTCHA, files d’attente, limites de billets, vérifications d’identité ou mécanismes anti-robot. La saisie finale, l’acceptation des conditions et le paiement sont effectués manuellement sur le site officiel.</p></div>
+    </section>
+    <section class="panel" id="panel-backup">
+      <div class="section-head"><div><p class="eyebrow">TES DONNÉES</p><h2>Sauvegarde & confidentialité</h2></div></div>
+      <div class="backup-grid"><article class="backup-card"><h3>Exporter les données</h3><p>Télécharge une copie JSON de tes fiches, réglages et checklist.</p><button class="primary" id="exportBtn">Exporter la sauvegarde</button></article><article class="backup-card"><h3>Importer une sauvegarde</h3><p>Restaure une sauvegarde JSON précédemment exportée.</p><label class="file-button">Choisir un fichier<input type="file" id="importFile" accept="application/json,.json"></label></article><article class="backup-card danger-card"><h3>Effacer les données locales</h3><p>Supprime les fiches et réglages enregistrés sur cet appareil.</p><button class="danger" id="clearBtn">Tout effacer</button></article></div>
+      <p class="hint">Ne saisis jamais de mot de passe DigiTicket, de numéro de carte bancaire ou de code de sécurité dans cette application. Seul l’identifiant de compte peut être conservé comme repère.</p>
+    </section>
+    <footer><span>TICKET SNIPER · Version 1.0</span><span>Assistant local — aucune transaction effectuée par l’application</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
