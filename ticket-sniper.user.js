@@ -1,6 +1,8 @@
 // ==UserScript==
 // @name         TICKET SNIPER — DigiTicket helper
 // @namespace    https://github.com/capzed/ticket-sniper
+// @updateURL    https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
+// @downloadURL  https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
 // @version      0.1.1
 // @description  Assisted DigiTicket flow: choose Zone 01, fill five saved spectators, stop after Verify Informations.
 // @match        https://digiticket.dz/*
