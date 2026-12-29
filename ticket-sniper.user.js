@@ -3,7 +3,7 @@
 // @namespace    https://github.com/capzed/ticket-sniper
 // @updateURL    https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
 // @downloadURL  https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
-// @version      0.1.5
+// @version      0.1.6
 // @description  Assisted DigiTicket flow: choose Zone 01, fill five saved spectators, stop after Verify Informations.
 // @match        https://digiticket.dz/*
 // @match        https://www.digiticket.dz/*
@@ -94,15 +94,15 @@
   const monthNames=['january','february','march','april','may','june','july','august','september','october','november','december'];
   async function chooseCalendarDate(field,raw,index){
     let day,month,year;
-    if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)){[year,month,day]=raw.split('-');}
-    else if(/^\\d{2}-\\d{2}-\\d{4}$/.test(raw)||/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(raw)){[day,month,year]=raw.split(/[-/]/);}
+    if(/^\d{4}-\\d{2}-\\d{2}$/.test(raw)){[year,month,day]=raw.split('-');}
+    else if(/^\d{2}-\\d{2}-\\d{4}$/.test(raw)||/^\d{2}\/\d{2}\/\d{4}$/.test(raw)){[day,month,year]=raw.split(/[-\/]/);}
     else {say('Date invalide pour le spectateur '+(index+1)+'.');return false;}
     const targetMonth=monthNames[Number(month)-1];
     if(!targetMonth)return false;
     field.click();
     await wait(250);
     // Le titre du calendrier ouvre le sélecteur d'année.
-    const header=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0&&/^[a-z]+ \\d{4}$/i.test(norm(e.textContent)));
+    const header=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0&&/^[a-z]+ \d{4}$/i.test(norm(e.textContent)));
     if(!header.length){say('Calendrier du spectateur '+(index+1)+' non reconnu.');return false;}
     header[header.length-1].click();
     await wait(180);
@@ -116,7 +116,7 @@
     }
     // Si le calendrier affiche directement les jours, utiliser les flèches de mois.
     for(let tries=0;tries<24;tries++){
-      const heads=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0&&/^[a-z]+ \\d{4}$/i.test(norm(e.textContent)));
+      const heads=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0&&/^[a-z]+ \d{4}$/i.test(norm(e.textContent)));
       const current=heads.length?norm(heads[heads.length-1].textContent):'';
       const match=current.match(/^([a-z]+) (\\d{4})$/);
       if(match&&match[1]===targetMonth&&match[2]===year)break;
