@@ -3,7 +3,7 @@
 // @namespace    https://github.com/capzed/ticket-sniper
 // @updateURL    https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
 // @downloadURL  https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
-// @version      0.1.3
+// @version      0.1.4
 // @description  Assisted DigiTicket flow: choose Zone 01, fill five saved spectators, stop after Verify Informations.
 // @match        https://digiticket.dz/*
 // @match        https://www.digiticket.dz/*
@@ -86,14 +86,17 @@
     const ids=byPlaceholder(/please provide your id number|id number/i);
     const first=byPlaceholder(/enter yor first name|enter your first name|first name/i);
     const last=byPlaceholder(/enter your last name|last name/i);
-    const dates=all.filter(e=>/date|dd\/mm\/yyyy/i.test(norm(e.placeholder||e.getAttribute('aria-label'))) || e.type==='date');
+    const dates=all.filter(e=>{const hint=norm([e.placeholder,e.getAttribute('aria-label'),e.name,e.id,e.getAttribute('autocomplete'),e.closest('label')?.innerText].filter(Boolean).join(' '));return e.type==='date'||/date of birth|day of birth|birth date|birthday|dd[\\/-]mm[\\/-]yyyy|date/i.test(hint);});
     if(ids.length<5||first.length<5||last.length<5||dates.length<5){say('Formulaire détecté, mais les 5 séries de champs ne sont pas reconnues avec certitude. Rien n’a été rempli.');return 'manual';}
     for(let i=0;i<5;i++){
       const p=people[i];
       if(!p.nationalNumber||!p.firstName||!p.lastName||!p.birthDate){say('Profil '+(i+1)+' incomplet dans TICKET SNIPER.');return 'manual';}
       setVal(ids[i],p.nationalNumber);setVal(first[i],p.firstName);setVal(last[i],p.lastName);
-      const d=dates[i];const iso=p.birthDate;let formatted=iso;
-      if(d.type!=='date'&&/^\d{4}-\d{2}-\d{2}$/.test(iso)){const [y,m,day]=iso.split('-');formatted=day+'/'+m+'/'+y;}
+      const d=dates[i];const raw=String(p.birthDate).trim();let day,month,year;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){[year,month,day]=raw.split('-');}
+      else if(/^\d{2}-\d{2}-\d{4}$/.test(raw)||/^\d{2}\/\d{2}\/\d{4}$/.test(raw)){[day,month,year]=raw.split(/[-/]/);}
+      else {say('Date de naissance invalide pour le profil '+(i+1)+'. Format attendu : JJ-MM-AAAA.');return 'manual';}
+      const formatted=d.type==='date'?year+'-'+month+'-'+day:day+'-'+month+'-'+year;
       setVal(d,formatted);
     }
     say('Les cinq fiches sont remplies. Vérifie visuellement chaque donnée.');
