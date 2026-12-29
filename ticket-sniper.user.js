@@ -3,7 +3,7 @@
 // @namespace    https://github.com/capzed/ticket-sniper
 // @updateURL    https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
 // @downloadURL  https://raw.githubusercontent.com/capzed/ticket-sniper/main/ticket-sniper.user.js
-// @version      0.1.4
+// @version      0.1.5
 // @description  Assisted DigiTicket flow: choose Zone 01, fill five saved spectators, stop after Verify Informations.
 // @match        https://digiticket.dz/*
 // @match        https://www.digiticket.dz/*
@@ -79,7 +79,69 @@
     GM_setValue(RUN,false);
     return 'selected';
   }
-  function fillSpectators(){
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const leafText=(value)=>{
+    const wanted=norm(value);
+    return [...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0&&norm(e.textContent)===wanted);
+  };
+  const clickExact=(value)=>{
+    const nodes=leafText(value);
+    const el=nodes.find(e=>e.closest('button,[role="button"],[role="option"],li')||e);
+    if(!el)return false;
+    (el.closest('button,[role="button"],[role="option"],li')||el).click();
+    return true;
+  };
+  const monthNames=['january','february','march','april','may','june','july','august','september','october','november','december'];
+  async function chooseCalendarDate(field,raw,index){
+    let day,month,year;
+    if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)){[year,month,day]=raw.split('-');}
+    else if(/^\\d{2}-\\d{2}-\\d{4}$/.test(raw)||/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(raw)){[day,month,year]=raw.split(/[-/]/);}
+    else {say('Date invalide pour le spectateur '+(index+1)+'.');return false;}
+    const targetMonth=monthNames[Number(month)-1];
+    if(!targetMonth)return false;
+    field.click();
+    await wait(250);
+    // Le titre du calendrier ouvre le sélecteur d'année.
+    const header=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0&&/^[a-z]+ \\d{4}$/i.test(norm(e.textContent)));
+    if(!header.length){say('Calendrier du spectateur '+(index+1)+' non reconnu.');return false;}
+    header[header.length-1].click();
+    await wait(180);
+    if(!clickExact(year)){say('Année '+year+' introuvable dans le calendrier du spectateur '+(index+1)+'.');return false;}
+    await wait(180);
+    // Certains calendriers affichent une grille de mois après le choix de l'année.
+    const monthLeaf=leafText(targetMonth);
+    if(monthLeaf.length){
+      const monthGrid=monthLeaf.find(e=>e.closest('button,[role="button"],[role="option"]'));
+      if(monthGrid){(monthGrid.closest('button,[role="button"],[role="option"]')).click();await wait(180);}
+    }
+    // Si le calendrier affiche directement les jours, utiliser les flèches de mois.
+    for(let tries=0;tries<24;tries++){
+      const heads=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.children.length===0&&/^[a-z]+ \\d{4}$/i.test(norm(e.textContent)));
+      const current=heads.length?norm(heads[heads.length-1].textContent):'';
+      const match=current.match(/^([a-z]+) (\\d{4})$/);
+      if(match&&match[1]===targetMonth&&match[2]===year)break;
+      const currentIndex=match?monthNames.indexOf(match[1]):-1;
+      const currentYear=match?Number(match[2]):NaN;
+      if(currentIndex<0||!Number.isFinite(currentYear))break;
+      const delta=(Number(year)-currentYear)*12+(Number(month)-1-currentIndex);
+      if(delta===0)break;
+      const labels=[...document.querySelectorAll('button,[role="button"]')].filter(visible);
+      const re=delta>0?/next|right|forward/i:/prev|previous|left|back/i;
+      const arrow=labels.find(b=>re.test([b.getAttribute('aria-label'),b.title,b.innerText,b.textContent].join(' ')));
+      if(!arrow){say('Flèche de mois introuvable pour le spectateur '+(index+1)+'.');return false;}
+      arrow.click();await wait(100);
+    }
+    const dayNum=String(Number(day));
+    const dayCandidates=[...document.querySelectorAll('button,[role="button"],[role="gridcell"],td')].filter(e=>visible(e)&&norm(e.textContent)===dayNum&&!e.matches(':disabled,[aria-disabled="true"]'));
+    const chosen=dayCandidates.find(e=>!e.className.toString().match(/outside|other|disabled/i));
+    if(!chosen){say('Jour '+day+' introuvable dans le calendrier du spectateur '+(index+1)+'.');return false;}
+    chosen.click();
+    await wait(180);
+    const val=String(field.value||'').trim();
+    if(!val){say('La date du spectateur '+(index+1)+' ne semble pas sélectionnée. Vérifie le calendrier.');return false;}
+    return true;
+  }
+  async function fillSpectators(){
     const data=profiles();const group=Number(GM_getValue(GROUP,1))===2?2:1;const people=data?.people?.slice((group-1)*5,group*5);if(!people||people.length!==5)return false;
     const all=[...document.querySelectorAll('input,select,textarea')].filter(visible);
     const byPlaceholder=(re)=>all.filter(e=>re.test(norm(e.placeholder||e.getAttribute('aria-label'))));
@@ -87,28 +149,24 @@
     const first=byPlaceholder(/enter yor first name|enter your first name|first name/i);
     const last=byPlaceholder(/enter your last name|last name/i);
     const dates=all.filter(e=>{const hint=norm([e.placeholder,e.getAttribute('aria-label'),e.name,e.id,e.getAttribute('autocomplete'),e.closest('label')?.innerText].filter(Boolean).join(' '));return e.type==='date'||/date of birth|day of birth|birth date|birthday|dd[\\/-]mm[\\/-]yyyy|date/i.test(hint);});
-    if(ids.length<5||first.length<5||last.length<5||dates.length<5){say('Formulaire détecté, mais les 5 séries de champs ne sont pas reconnues avec certitude. Rien n’a été rempli.');return 'manual';}
+    if(ids.length<5||first.length<5||last.length<5||dates.length<5){say('Formulaire détecté, mais les 5 séries de champs ne sont pas reconnues. Rien n’a été validé.');return 'manual';}
     for(let i=0;i<5;i++){
       const p=people[i];
-      if(!p.nationalNumber||!p.firstName||!p.lastName||!p.birthDate){say('Profil '+(i+1)+' incomplet dans TICKET SNIPER.');return 'manual';}
+      if(!p.nationalNumber||!p.firstName||!p.lastName||!p.birthDate){say('Profil '+(i+1)+' incomplet.');return 'manual';}
       setVal(ids[i],p.nationalNumber);setVal(first[i],p.firstName);setVal(last[i],p.lastName);
-      const d=dates[i];const raw=String(p.birthDate).trim();let day,month,year;
-      if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){[year,month,day]=raw.split('-');}
-      else if(/^\d{2}-\d{2}-\d{4}$/.test(raw)||/^\d{2}\/\d{2}\/\d{4}$/.test(raw)){[day,month,year]=raw.split(/[-/]/);}
-      else {say('Date de naissance invalide pour le profil '+(i+1)+'. Format attendu : JJ-MM-AAAA.');return 'manual';}
-      const formatted=d.type==='date'?year+'-'+month+'-'+day:day+'-'+month+'-'+year;
-      setVal(d,formatted);
+      const ok=await chooseCalendarDate(dates[i],String(p.birthDate).trim(),i);
+      if(!ok){GM_setValue(RUN,false);return 'manual';}
     }
-    say('Les cinq fiches sont remplies. Vérifie visuellement chaque donnée.');
+    say('Les cinq dates ont été sélectionnées dans les calendriers. Vérifie visuellement les cinq fiches avant validation.');
     return true;
   }
   let busy=false;
-  function tick(){
+  async function tick(){
     if(busy||!GM_getValue(RUN,false))return;busy=true;
     try{
       const txt=norm(document.body.innerText);
       if(/spectators information|ticket assignment/.test(txt)){
-        const done=fillSpectators();
+        const done=await fillSpectators();
         if(done===true){
           const verify=clickText(/verify informations|verify information/);
           if(verify){GM_setValue(RUN,false);say('Verify Informations lancé. Arrêt effectué : à toi de vérifier puis de continuer manuellement.');}
